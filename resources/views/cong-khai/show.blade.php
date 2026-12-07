@@ -60,6 +60,7 @@
                 <p class="mt-3 text-3xl font-extrabold text-indigo-700">
                     {{ number_format($phong->gia_thue, 0, ',', '.') }} đ<span class="text-sm font-medium text-gray-500"> / tháng</span>
                 </p>
+                <p class="mt-2 text-sm text-gray-600">📍 <span class="font-medium">{{ $phong->nhaTro->ten }}</span> · {{ $phong->nhaTro->dia_chi }}</p>
                 <dl class="mt-4 divide-y divide-gray-100 text-sm">
                     <div class="flex justify-between py-2"><dt class="text-gray-500">Diện tích</dt><dd class="font-semibold">{{ rtrim(rtrim($phong->dien_tich, '0'), '.') }} m²</dd></div>
                     <div class="flex justify-between py-2"><dt class="text-gray-500">Tiền cọc</dt><dd class="font-semibold">{{ number_format($phong->gia_thue, 0, ',', '.') }} đ (1 tháng)</dd></div>
@@ -82,10 +83,12 @@
                         </div>
                     </div>
                 @else
-                    @if (auth()->user()->laChuTro())
+                    @if (auth()->user()->vai_tro !== 'khach')
                         <div class="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-gray-600 shadow-sm">
-                            Bạn đang đăng nhập bằng tài khoản chủ trọ nên không đặt lịch hoặc giữ chỗ được.
-                            <a href="{{ route('chutro.phong.edit', $phong) }}" class="font-medium text-indigo-600 underline">Sửa phòng này</a>
+                            Bạn đang đăng nhập bằng tài khoản quản lý nên không đặt lịch hoặc giữ chỗ được.
+                            @if (auth()->user()->laChuTro() && $phong->nhaTro->chu_tro_id === auth()->id())
+                                <a href="{{ route('chutro.phong.edit', $phong) }}" class="font-medium text-indigo-600 underline">Sửa phòng này</a>
+                            @endif
                         </div>
                     @else
                         <form method="POST" action="{{ route('lich-xem.store', $phong) }}" class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">

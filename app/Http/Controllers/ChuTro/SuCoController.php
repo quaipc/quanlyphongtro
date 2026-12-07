@@ -12,7 +12,7 @@ class SuCoController extends Controller
 {
     public function index(Request $request)
     {
-        $suCo = SuCo::with(['phong', 'khach'])
+        $suCo = SuCo::cuaChuTro(auth()->id())->with(['phong', 'khach'])
             ->when($request->trang_thai, fn ($q, $v) => $q->where('trang_thai', $v))
             ->orderByRaw("FIELD(trang_thai, 'moi', 'dang_xu_ly', 'cho_khach_xac_nhan', 'hoan_tat')")
             ->orderByDesc('id')

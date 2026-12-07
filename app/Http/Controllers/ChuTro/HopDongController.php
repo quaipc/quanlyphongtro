@@ -17,7 +17,7 @@ class HopDongController extends Controller
 {
     public function index()
     {
-        $hopDong = HopDong::with(['phong', 'khach'])
+        $hopDong = HopDong::cuaChuTro(auth()->id())->with(['phong', 'khach'])
             ->orderByRaw("FIELD(trang_thai, 'cho_ky', 'hieu_luc', 'cho_thanh_ly', 'da_thanh_ly', 'da_huy')")
             ->orderByDesc('id')
             ->paginate(15);

@@ -38,7 +38,8 @@ class BaoCaoController extends Controller
         }
 
         // ----- Doanh thu: tiền thực thu từ hóa đơn (chuyển khoản, tiền mặt, trừ cọc), theo tháng thu tiền -----
-        $thu = ThanhToan::where('loai', 'hoa_don')
+        $uid = auth()->id();
+        $thu = ThanhToan::cuaChuTro($uid)->where('loai', 'hoa_don')
             ->where('trang_thai', 'da_xac_nhan')
             ->whereBetween('ngay_tt', [$tu->copy()->startOfDay(), $den->copy()->endOfDay()])
             ->selectRaw("DATE_FORMAT(ngay_tt, '%Y-%m') AS thang, hinh_thuc, SUM(so_tien) AS tong")
@@ -59,7 +60,7 @@ class BaoCaoController extends Controller
         $maxThang = max(1, collect($theoThang)->max('tong'));
 
         // ----- Công nợ (tính đến hôm nay): hóa đơn chưa trả hết, không tính hóa đơn đã chuyển nợ (tránh đếm hai lần) -----
-        $hoaDonNo = HoaDon::with(['hopDong.phong', 'hopDong.khach', 'thanhToan'])
+        $hoaDonNo = HoaDon::cuaChuTro($uid)->with(['hopDong.phong', 'hopDong.khach', 'thanhToan'])
             ->whereIn('trang_thai', ['chua_thanh_toan', 'qua_han'])
             ->get()
             ->each(function ($h) {
@@ -69,13 +70,13 @@ class BaoCaoController extends Controller
 
         $noHoaDon = (int) $hoaDonNo->sum('con_no');
         // Nợ còn lại sau thanh lý (cọc không đủ trả) được ghi trên hợp đồng
-        $noSauThanhLy = (int) HopDong::where('trang_thai', 'da_thanh_ly')->where('no_con_lai', '>', 0)->sum('no_con_lai');
+        $noSauThanhLy = (int) HopDong::cuaChuTro($uid)->where('trang_thai', 'da_thanh_ly')->where('no_con_lai', '>', 0)->sum('no_con_lai');
         $tongCongNo = $noHoaDon + $noSauThanhLy;
 
         $quaHan = $hoaDonNo->where('trang_thai', 'qua_han')->sortBy('han_thanh_toan')->values();
 
         // ----- Phòng -----
-        $demPhong = Phong::selectRaw('trang_thai, COUNT(*) AS so')->groupBy('trang_thai')->pluck('so', 'trang_thai');
+        $demPhong = Phong::cuaChuTro($uid)->selectRaw('trang_thai, COUNT(*) AS so')->groupBy('trang_thai')->pluck('so', 'trang_thai');
         $tongPhong = (int) $demPhong->sum();
         $trong = (int) ($demPhong['trong'] ?? 0);
         $dangThue = (int) ($demPhong['dang_thue'] ?? 0) + (int) ($demPhong['cho_tra_phong'] ?? 0);
@@ -85,7 +86,7 @@ class BaoCaoController extends Controller
         $tyLeLapDay = $tongPhong > 0 ? round($dangThue * 100 / $phongKhaDung) : 0;
 
         // ----- Cọc chờ xử lý -----
-        $cocCho = YeuCauGiuCho::where('xu_ly_coc', 'cho_xu_ly')->pluck('id');
+        $cocCho = YeuCauGiuCho::cuaChuTro($uid)->where('xu_ly_coc', 'cho_xu_ly')->pluck('id');
         $soCocCho = $cocCho->count();
         $tienCocCho = $soCocCho > 0
             ? (int) ThanhToan::whereIn('yeu_cau_id', $cocCho)->where('loai', 'coc')->where('trang_thai', 'da_xac_nhan')->sum('so_tien')

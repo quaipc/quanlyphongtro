@@ -39,4 +39,9 @@ class SuCo extends Model
     public function phong()         { return $this->belongsTo(Phong::class); }
     public function khach()         { return $this->belongsTo(User::class, 'khach_id'); }
     public function chiTietHoaDon() { return $this->hasMany(ChiTietHoaDon::class); }
+
+    public function scopeCuaChuTro($query, $chuTroId)
+    {
+        return $query->whereHas('phong', fn ($p) => $p->cuaChuTro($chuTroId));
+    }
 }

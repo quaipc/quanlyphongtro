@@ -57,4 +57,9 @@ class YeuCauGiuCho extends Model
     public function khach()     { return $this->belongsTo(User::class, 'khach_id'); }
     public function hopDong()   { return $this->hasOne(HopDong::class, 'yeu_cau_id'); }
     public function thanhToan() { return $this->hasMany(ThanhToan::class, 'yeu_cau_id'); }
+
+    public function scopeCuaChuTro($query, $chuTroId)
+    {
+        return $query->whereHas('phong', fn ($p) => $p->cuaChuTro($chuTroId));
+    }
 }

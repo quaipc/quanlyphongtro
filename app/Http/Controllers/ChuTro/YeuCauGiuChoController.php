@@ -15,7 +15,7 @@ class YeuCauGiuChoController extends Controller
 {
     public function index()
     {
-        $yeuCau = YeuCauGiuCho::with(['phong', 'khach', 'thanhToan', 'hopDong'])
+        $yeuCau = YeuCauGiuCho::cuaChuTro(auth()->id())->with(['phong', 'khach', 'thanhToan', 'hopDong'])
             ->orderByRaw("FIELD(trang_thai, 'cho_xac_nhan', 'cho_duyet') = 0, FIELD(trang_thai, 'cho_xac_nhan', 'cho_duyet')")
             ->orderByDesc('created_at')
             ->paginate(15);

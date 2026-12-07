@@ -22,7 +22,7 @@ class LichXemKhachController extends Controller
 
     public function store(Request $request, Phong $phong): RedirectResponse
     {
-        if ($phong->trang_thai !== 'trong') {
+        if (!Phong::coTheThue()->whereKey($phong->id)->exists()) {
             return redirect()->route('trang-chu')->with('loi', 'Phòng này hiện không còn trống.');
         }
 

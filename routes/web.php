@@ -8,9 +8,15 @@ use App\Http\Controllers\ChuTro\DichVuController as ChuTroDichVuController;
 use App\Http\Controllers\ChuTro\HoaDonController as ChuTroHoaDonController;
 use App\Http\Controllers\ChuTro\HopDongController as ChuTroHopDongController;
 use App\Http\Controllers\ChuTro\LichXemController as ChuTroLichXemController;
+use App\Http\Controllers\ChuTro\NhaTroController as ChuTroNhaTroController;
 use App\Http\Controllers\ChuTro\SuCoController as ChuTroSuCoController;
 use App\Http\Controllers\ChuTro\ThanhLyController as ChuTroThanhLyController;
 use App\Http\Controllers\ChuTro\YeuCauGiuChoController as ChuTroYeuCauController;
+use App\Http\Controllers\Admin\BaoLoiController as AdminBaoLoiController;
+use App\Http\Controllers\Admin\ChuTroController as AdminChuTroController;
+use App\Http\Controllers\Admin\TaiKhoanController as AdminTaiKhoanController;
+use App\Http\Controllers\Admin\ThongKeController as AdminThongKeController;
+use App\Http\Controllers\BaoLoiController;
 use App\Http\Controllers\BaoTraPhongController;
 use App\Http\Controllers\HoaDonKhachController;
 use App\Http\Controllers\HopDongKhachController;
@@ -28,16 +34,25 @@ Route::get('/phong-trong/{phong}', [PhongCongKhaiController::class, 'show'])->na
 
 // Sau khi đăng nhập Breeze chuyển về /dashboard: đưa về đúng nơi theo vai trò
 Route::get('/dashboard', function () {
-    return redirect()->route(auth()->user()->laChuTro() ? 'chutro.bao-cao.index' : 'trang-chu');
-})->middleware('auth')->name('dashboard');
+    $u = auth()->user();
 
-Route::middleware('auth')->group(function () {
+    return redirect()->route($u->laQuanTri() ? 'admin.thong-ke.index' : ($u->laChuTro() ? 'chutro.bao-cao.index' : 'trang-chu'));
+})->middleware(['auth', 'role:khach,chu_tro,quan_tri'])->name('dashboard');
+
+Route::middleware(['auth', 'role:khach,chu_tro,quan_tri'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Ảnh biên lai (riêng tư): chủ trọ hoặc đúng khách của yêu cầu mới xem được
     Route::get('/bien-lai/{thanhToan}', [BienLaiController::class, 'show'])->name('bien-lai.show');
+    Route::get('/bao-loi/{baoLoi}/anh', [BaoLoiController::class, 'anh'])->name('bao-loi.anh');
+});
+
+// ---------- Báo lỗi phần mềm: khách và chủ trọ ----------
+Route::middleware(['auth', 'role:khach,chu_tro'])->group(function () {
+    Route::get('/bao-loi', [BaoLoiController::class, 'index'])->name('bao-loi.index');
+    Route::post('/bao-loi', [BaoLoiController::class, 'store'])->name('bao-loi.store');
 });
 
 // ---------- Khách thuê ----------
@@ -68,11 +83,40 @@ Route::middleware(['auth', 'role:khach'])->group(function () {
     Route::post('/su-co-cua-toi/{suCo}/chua-hai-long', [SuCoKhachController::class, 'chuaHaiLong'])->name('su-co.chua-hai-long');
 });
 
+// ---------- Quản trị viên ----------
+Route::middleware(['auth', 'role:quan_tri'])
+    ->prefix('quan-tri')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('thong-ke', [AdminThongKeController::class, 'index'])->name('thong-ke.index');
+        Route::get('tai-khoan', [AdminTaiKhoanController::class, 'index'])->name('tai-khoan.index');
+        Route::post('tai-khoan/{taiKhoan}/duyet', [AdminTaiKhoanController::class, 'duyet'])->name('tai-khoan.duyet');
+        Route::post('tai-khoan/{taiKhoan}/khoa', [AdminTaiKhoanController::class, 'khoa'])->name('tai-khoan.khoa');
+        Route::post('tai-khoan/{taiKhoan}/mo-khoa', [AdminTaiKhoanController::class, 'moKhoa'])->name('tai-khoan.mo-khoa');
+        Route::get('tai-khoan/{taiKhoan}/mat-khau', [AdminTaiKhoanController::class, 'matKhau'])->name('tai-khoan.mat-khau');
+        Route::post('tai-khoan/{taiKhoan}/mat-khau', [AdminTaiKhoanController::class, 'datLaiMatKhau'])->name('tai-khoan.dat-lai');
+
+        Route::get('chu-tro', [AdminChuTroController::class, 'index'])->name('chu-tro.index');
+        Route::get('chu-tro/tao', [AdminChuTroController::class, 'create'])->name('chu-tro.create');
+        Route::post('chu-tro', [AdminChuTroController::class, 'store'])->name('chu-tro.store');
+        Route::get('chu-tro/{chuTro}', [AdminChuTroController::class, 'show'])->name('chu-tro.show');
+
+        Route::get('bao-loi', [AdminBaoLoiController::class, 'index'])->name('bao-loi.index');
+        Route::get('bao-loi/{baoLoi}', [AdminBaoLoiController::class, 'show'])->name('bao-loi.show');
+        Route::put('bao-loi/{baoLoi}', [AdminBaoLoiController::class, 'capNhat'])->name('bao-loi.cap-nhat');
+    });
+
 // ---------- Chủ trọ ----------
 Route::middleware(['auth', 'role:chu_tro'])
     ->prefix('chu-tro')
     ->name('chutro.')
     ->group(function () {
+        Route::get('nha-tro', [ChuTroNhaTroController::class, 'index'])->name('nha-tro.index');
+        Route::post('nha-tro', [ChuTroNhaTroController::class, 'store'])->name('nha-tro.store');
+        Route::put('nha-tro/{nhaTro}', [ChuTroNhaTroController::class, 'update'])->name('nha-tro.update');
+        Route::delete('nha-tro/{nhaTro}', [ChuTroNhaTroController::class, 'destroy'])->name('nha-tro.destroy');
+        Route::put('nhan-tien', [ChuTroNhaTroController::class, 'capNhatNhanTien'])->name('nhan-tien.update');
+
         Route::resource('phong', PhongController::class)->except('show');
         Route::delete('anh-phong/{anhPhong}', [PhongController::class, 'xoaAnh'])->name('phong.xoa-anh');
 

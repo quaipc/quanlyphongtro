@@ -24,7 +24,7 @@ class YeuCauKhachController extends Controller
 
     public function store(Request $request, Phong $phong): RedirectResponse
     {
-        if ($phong->trang_thai !== 'trong') {
+        if (!Phong::coTheThue()->whereKey($phong->id)->exists()) {
             return redirect()->route('trang-chu')->with('loi', 'Phòng này hiện không còn trống.');
         }
 
@@ -80,7 +80,7 @@ class YeuCauKhachController extends Controller
             return redirect()->route('giu-cho.index')->with('loi', 'Khoản cọc đã được xác nhận đủ.');
         }
 
-        $yeuCau->load('phong');
+        $yeuCau->load('phong.nhaTro.chuTro');
         $noiDung = $this->noiDungChuyenKhoan($yeuCau);
 
         return view('khach.chuyen-coc', compact('yeuCau', 'noiDung', 'conThieu'));

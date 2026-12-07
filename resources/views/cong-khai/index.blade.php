@@ -63,6 +63,10 @@
                     <label for="q" class="block text-xs font-medium text-gray-600">Từ khóa</label>
                     <input id="q" type="text" name="q" value="{{ request('q') }}" maxlength="100" class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm">
                 </div>
+                <div class="lg:col-span-2">
+                    <label for="kv" class="block text-xs font-medium text-gray-600">Khu vực (địa chỉ, tên nhà trọ)</label>
+                    <input id="kv" type="text" name="kv" value="{{ request('kv') }}" maxlength="100" placeholder="Ví dụ: Cẩm Lệ" class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm">
+                </div>
                 <div>
                     <label for="gia_tu" class="block text-xs font-medium text-gray-600">Giá từ (đồng)</label>
                     <input id="gia_tu" type="number" name="gia_tu" min="0" step="100000" value="{{ request('gia_tu') }}" class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm">
@@ -145,6 +149,7 @@
                                 <h3 class="text-lg font-bold group-hover:text-indigo-600">Phòng {{ $phong->ma_phong }}</h3>
                                 <span class="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">{{ rtrim(rtrim($phong->dien_tich, '0'), '.') }} m²</span>
                             </div>
+                            <p class="mt-1 text-xs font-medium text-gray-500">📍 {{ $phong->nhaTro->ten }} · {{ \Illuminate\Support\Str::limit($phong->nhaTro->dia_chi, 40) }}</p>
                             <p class="mt-2 text-sm text-gray-500">{{ \Illuminate\Support\Str::limit($phong->mo_ta ?: 'Chưa có mô tả.', 80) }}</p>
                             <p class="mt-3 text-sm font-semibold text-indigo-600">Xem chi tiết &rarr;</p>
                         </div>

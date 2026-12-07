@@ -1,3 +1,4 @@
+@php $chuTro = $yeuCau->phong->nhaTro->chuTro; @endphp
 <x-khung-cong-khai title="Chuyển cọc">
     <a href="{{ route('giu-cho.index') }}" class="text-sm text-gray-600 underline">&larr; Quay lại yêu cầu giữ chỗ</a>
 
@@ -17,9 +18,9 @@
             @endif
 
             <dl class="mt-5 divide-y divide-gray-100 text-sm">
-                <div class="flex justify-between py-2"><dt class="text-gray-500">Ngân hàng</dt><dd class="font-medium">{{ config('phongtro.chuyen_khoan.ngan_hang') }}</dd></div>
-                <div class="flex justify-between py-2"><dt class="text-gray-500">Số tài khoản</dt><dd class="font-medium">{{ config('phongtro.chuyen_khoan.so_tai_khoan') }}</dd></div>
-                <div class="flex justify-between py-2"><dt class="text-gray-500">Chủ tài khoản</dt><dd class="font-medium">{{ config('phongtro.chuyen_khoan.chu_tai_khoan') }}</dd></div>
+                <div class="flex justify-between py-2"><dt class="text-gray-500">Ngân hàng</dt><dd class="font-medium">{{ $chuTro->ngan_hang }}</dd></div>
+                <div class="flex justify-between py-2"><dt class="text-gray-500">Số tài khoản</dt><dd class="font-medium">{{ $chuTro->so_tai_khoan }}</dd></div>
+                <div class="flex justify-between py-2"><dt class="text-gray-500">Chủ tài khoản</dt><dd class="font-medium">{{ $chuTro->chu_tai_khoan }}</dd></div>
                 <div class="flex justify-between py-2"><dt class="text-gray-500">Số tiền cần chuyển</dt><dd class="font-bold text-indigo-700">{{ number_format($conThieu, 0, ',', '.') }} đ</dd></div>
                 <div class="flex justify-between py-2"><dt class="text-gray-500">Nội dung chuyển khoản</dt><dd class="font-mono font-medium">{{ $noiDung }}</dd></div>
             </dl>

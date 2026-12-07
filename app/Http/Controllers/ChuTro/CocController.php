@@ -14,12 +14,12 @@ class CocController extends Controller
 {
     public function index()
     {
-        $choXuLy = YeuCauGiuCho::with(['phong', 'khach', 'thanhToan', 'hopDong'])
+        $choXuLy = YeuCauGiuCho::cuaChuTro(auth()->id())->with(['phong', 'khach', 'thanhToan', 'hopDong'])
             ->where('xu_ly_coc', 'cho_xu_ly')
             ->orderByDesc('id')
             ->get();
 
-        $daXuLy = YeuCauGiuCho::with(['phong', 'khach'])
+        $daXuLy = YeuCauGiuCho::cuaChuTro(auth()->id())->with(['phong', 'khach'])
             ->whereIn('xu_ly_coc', ['mat_coc', 'da_hoan'])
             ->orderByDesc('id')
             ->limit(20)

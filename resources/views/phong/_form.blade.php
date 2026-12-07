@@ -1,6 +1,16 @@
 @php $khoa = isset($phong) && $phong->dangTrongQuyTrinh(); @endphp
 
 <div>
+    <x-input-label for="nha_tro_id" value="Nhà trọ" />
+    <select id="nha_tro_id" name="nha_tro_id" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+        @foreach ($dsNhaTro as $nt)
+            <option value="{{ $nt->id }}" @selected((int) old('nha_tro_id', $phong->nha_tro_id ?? $dsNhaTro->first()->id) === $nt->id)>{{ $nt->ten }} – {{ $nt->dia_chi }}</option>
+        @endforeach
+    </select>
+    <x-input-error :messages="$errors->get('nha_tro_id')" class="mt-2" />
+</div>
+
+<div>
     <x-input-label for="ma_phong" value="Mã phòng" />
     <x-text-input id="ma_phong" name="ma_phong" type="text" class="mt-1 block w-full"
                   :value="old('ma_phong', $phong->ma_phong ?? '')" required autofocus />

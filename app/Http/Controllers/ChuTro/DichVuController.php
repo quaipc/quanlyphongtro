@@ -12,7 +12,7 @@ class DichVuController extends Controller
 {
     public function index()
     {
-        $dichVu = DichVu::orderBy('id')->get();
+        $dichVu = DichVu::cuaChuTro(auth()->id())->orderBy('id')->get();
 
         return view('chu-tro.dich-vu.index', compact('dichVu'));
     }
@@ -21,7 +21,7 @@ class DichVuController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'ten'    => ['required', 'string', 'max:100', 'unique:dich_vu,ten'],
+            'ten'    => ['required', 'string', 'max:100', Rule::unique('dich_vu', 'ten')->where('chu_tro_id', auth()->id())],
             'don_gia' => ['required', 'integer', 'min:0', 'max:999999999999'],
         ], [], $this->tenTruong());
 
@@ -30,6 +30,7 @@ class DichVuController extends Controller
         }
 
         DichVu::create([
+            'chu_tro_id' => auth()->id(),
             'ten'     => trim($data['ten']),
             'don_gia' => $data['don_gia'],
             'don_vi'  => 'tháng',
@@ -52,7 +53,7 @@ class DichVuController extends Controller
         }
 
         $data = $request->validate([
-            'ten'     => ['required', 'string', 'max:100', Rule::unique('dich_vu', 'ten')->ignore($dichVu->id)],
+            'ten'     => ['required', 'string', 'max:100', Rule::unique('dich_vu', 'ten')->where('chu_tro_id', auth()->id())->ignore($dichVu->id)],
             'don_gia' => ['required', 'integer', 'min:0', 'max:999999999999'],
         ], [], $this->tenTruong());
 

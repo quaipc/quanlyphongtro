@@ -18,7 +18,7 @@ class HoaDonController extends Controller
 {
     public function index(Request $request)
     {
-        $hoaDon = HoaDon::with(['hopDong.phong', 'hopDong.khach'])
+        $hoaDon = HoaDon::cuaChuTro(auth()->id())->with(['hopDong.phong', 'hopDong.khach'])
             ->when($request->trang_thai, fn ($q, $v) => $q->where('trang_thai', $v))
             ->orderByRaw("FIELD(trang_thai, 'qua_han', 'chua_thanh_toan', 'da_thanh_toan', 'da_chuyen_no')")
             ->orderByDesc('id')

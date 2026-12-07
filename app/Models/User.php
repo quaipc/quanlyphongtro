@@ -16,7 +16,10 @@ class User extends Authenticatable
 
     protected $rememberTokenName = ''; // tắt "ghi nhớ đăng nhập" (ERD không có remember_token)
 
-    protected $fillable = ['ho_ten', 'email', 'sdt', 'cccd', 'mat_khau', 'vai_tro'];
+    protected $fillable = [
+        'ho_ten', 'email', 'sdt', 'cccd', 'mat_khau', 'vai_tro', 'trang_thai',
+        'ngan_hang', 'so_tai_khoan', 'chu_tai_khoan',
+    ];
 
     protected $hidden = ['mat_khau'];
 
@@ -43,6 +46,25 @@ class User extends Authenticatable
     {
         return $this->vai_tro === 'chu_tro';
     }
+
+    public function laQuanTri(): bool
+    {
+        return $this->vai_tro === 'quan_tri';
+    }
+
+    public function hoatDong(): bool
+    {
+        return $this->trang_thai === 'hoat_dong';
+    }
+
+    // Chủ trọ đã khai đủ thông tin nhận tiền chưa (QT26)
+    public function daKhaiNhanTien(): bool
+    {
+        return filled($this->ngan_hang) && filled($this->so_tai_khoan) && filled($this->chu_tai_khoan);
+    }
+
+    public function nhaTro() { return $this->hasMany(NhaTro::class, 'chu_tro_id'); }
+    public function dichVu() { return $this->hasMany(DichVu::class, 'chu_tro_id'); }
 
     public function hopDong()
     {

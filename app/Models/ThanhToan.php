@@ -31,4 +31,12 @@ class ThanhToan extends Model
     {
         return $this->belongsTo(User::class, 'nguoi_xac_nhan_id');
     }
+
+    public function scopeCuaChuTro($query, $chuTroId)
+    {
+        return $query->where(function ($w) use ($chuTroId) {
+            $w->whereHas('hoaDon', fn ($h) => $h->cuaChuTro($chuTroId))
+              ->orWhereHas('yeuCau', fn ($y) => $y->cuaChuTro($chuTroId));
+        });
+    }
 }

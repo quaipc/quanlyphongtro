@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AnhPhong;
+use App\Models\NhaTro;
 use App\Models\Phong;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ class PhongController extends Controller
 {
     public function index(Request $request)
     {
-        $phongs = Phong::with('anhPhong')
+        $phongs = Phong::cuaChuTro(auth()->id())->with(['anhPhong', 'nhaTro'])
             ->when($request->q, fn ($q, $v) => $q->where('ma_phong', 'like', "%{$v}%"))
             ->when($request->trang_thai, fn ($q, $v) => $q->where('trang_thai', $v))
             ->orderBy('ma_phong')
@@ -26,7 +27,12 @@ class PhongController extends Controller
 
     public function create()
     {
-        return view('phong.create');
+        $dsNhaTro = $this->nhaTroCuaToi();
+        if ($dsNhaTro->isEmpty()) {
+            return redirect()->route('chutro.nha-tro.index')->with('loi', 'Hãy thêm nhà trọ trước khi thêm phòng.');
+        }
+
+        return view('phong.create', compact('dsNhaTro'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -34,6 +40,7 @@ class PhongController extends Controller
         $data = $request->validate($this->rules(), [], $this->tenTruong());
 
         $phong = Phong::create([
+            'nha_tro_id' => $data['nha_tro_id'],
             'ma_phong'   => $data['ma_phong'],
             'dien_tich'  => $data['dien_tich'],
             'gia_thue'   => $data['gia_thue'],
@@ -50,14 +57,16 @@ class PhongController extends Controller
     public function edit(Phong $phong)
     {
         $phong->load('anhPhong');
-        return view('phong.edit', compact('phong'));
+        $dsNhaTro = $this->nhaTroCuaToi();
+
+        return view('phong.edit', compact('phong', 'dsNhaTro'));
     }
 
     public function update(Request $request, Phong $phong): RedirectResponse
     {
         $data = $request->validate($this->rules($phong), [], $this->tenTruong());
 
-        $capNhat = Arr::only($data, ['ma_phong', 'dien_tich', 'gia_thue', 'mo_ta']);
+        $capNhat = Arr::only($data, ['nha_tro_id', 'ma_phong', 'dien_tich', 'gia_thue', 'mo_ta']);
 
         // Phòng đang trong quy trình giữ chỗ/thuê thì không cho đổi trạng thái bằng tay
         if (!$phong->dangTrongQuyTrinh() && isset($data['trang_thai'])) {
@@ -114,10 +123,19 @@ class PhongController extends Controller
         }
     }
 
+    private function nhaTroCuaToi()
+    {
+        return NhaTro::where('chu_tro_id', auth()->id())->orderBy('ten')->get();
+    }
+
     private function rules(?Phong $phong = null): array
     {
+        $uid = auth()->id();
+
         return [
-            'ma_phong'   => ['required', 'string', 'max:20', Rule::unique('phong', 'ma_phong')->ignore($phong?->id)],
+            // Nhà trọ phải là của chính chủ trọ; mã phòng duy nhất trong nhà trọ (QT24)
+            'nha_tro_id' => ['required', 'integer', Rule::exists('nha_tro', 'id')->where('chu_tro_id', $uid)],
+            'ma_phong'   => ['required', 'string', 'max:20', Rule::unique('phong', 'ma_phong')->where('nha_tro_id', request('nha_tro_id'))->ignore($phong?->id)],
             'dien_tich'  => ['required', 'numeric', 'gt:0', 'max:9999.99'],
             'gia_thue'   => ['required', 'integer', 'min:0', 'max:999999999999'],
             'mo_ta'      => ['nullable', 'string', 'max:5000'],
@@ -130,6 +148,7 @@ class PhongController extends Controller
     private function tenTruong(): array
     {
         return [
+            'nha_tro_id' => 'nhà trọ',
             'ma_phong'  => 'mã phòng',
             'dien_tich' => 'diện tích',
             'gia_thue'  => 'giá thuê',

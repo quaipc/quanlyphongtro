@@ -8,6 +8,7 @@
         ['hop-dong.index', 'Hợp đồng của tôi'],
         ['hoa-don.index', 'Hóa đơn của tôi'],
         ['su-co.index', 'Sự cố của tôi'],
+        ['bao-loi.index', 'Báo lỗi phần mềm'],
         ['profile.edit', 'Hồ sơ cá nhân'],
     ];
     $thongBaoNoiBo = ['profile-updated', 'password-updated', 'verification-link-sent'];
@@ -45,8 +46,8 @@
 
             <div class="hidden items-center gap-3 md:flex">
                 @auth
-                    @if ($nguoiDung->laChuTro())
-                        <a href="{{ route('chutro.bao-cao.index') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Khu quản lý</a>
+                    @if ($nguoiDung->laChuTro() || $nguoiDung->laQuanTri())
+                        <a href="{{ route($nguoiDung->laQuanTri() ? 'admin.thong-ke.index' : 'chutro.bao-cao.index') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Khu quản lý</a>
                     @else
                         <div class="relative" @click.outside="moTaiKhoan = false">
                             <button type="button" @click="moTaiKhoan = !moTaiKhoan"
@@ -85,8 +86,8 @@
             <a href="{{ route('trang-chu') }}#lien-he" class="block py-2 font-medium">Liên hệ</a>
             <div class="mt-2 border-t border-gray-100 pt-2">
                 @auth
-                    @if ($nguoiDung->laChuTro())
-                        <a href="{{ route('chutro.bao-cao.index') }}" class="block py-2 font-semibold text-indigo-600">Khu quản lý</a>
+                    @if ($nguoiDung->laChuTro() || $nguoiDung->laQuanTri())
+                        <a href="{{ route($nguoiDung->laQuanTri() ? 'admin.thong-ke.index' : 'chutro.bao-cao.index') }}" class="block py-2 font-semibold text-indigo-600">Khu quản lý</a>
                     @else
                         @foreach ($lienKetKhach as [$route, $nhan])
                             <a href="{{ route($route) }}" class="block py-2 text-gray-700">{{ $nhan }}</a>

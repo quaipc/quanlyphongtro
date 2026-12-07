@@ -24,4 +24,11 @@ class DichVu extends Model
     }
 
     public function chiTietHoaDon() { return $this->hasMany(ChiTietHoaDon::class); }
+
+    public function chuTro() { return $this->belongsTo(User::class, 'chu_tro_id'); }
+
+    public function scopeCuaChuTro($query, $chuTroId)
+    {
+        return $query->where('chu_tro_id', $chuTroId);
+    }
 }

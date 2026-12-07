@@ -75,4 +75,9 @@ class HopDong extends Model
     public function nguoiO()        { return $this->hasMany(NguoiO::class); }
     public function chiSoDienNuoc() { return $this->hasMany(ChiSoDienNuoc::class); }
     public function hoaDon()        { return $this->hasMany(HoaDon::class); }
+
+    public function scopeCuaChuTro($query, $chuTroId)
+    {
+        return $query->whereHas('phong', fn ($p) => $p->cuaChuTro($chuTroId));
+    }
 }

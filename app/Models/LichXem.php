@@ -30,4 +30,9 @@ class LichXem extends Model
 
     public function phong() { return $this->belongsTo(Phong::class); }
     public function khach() { return $this->belongsTo(User::class, 'khach_id'); }
+
+    public function scopeCuaChuTro($query, $chuTroId)
+    {
+        return $query->whereHas('phong', fn ($p) => $p->cuaChuTro($chuTroId));
+    }
 }

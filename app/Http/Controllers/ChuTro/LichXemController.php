@@ -17,7 +17,7 @@ class LichXemController extends Controller
 
     public function index()
     {
-        $lichXem = LichXem::with(['phong', 'khach'])
+        $lichXem = LichXem::cuaChuTro(auth()->id())->with(['phong', 'khach'])
             ->orderByRaw("trang_thai = 'cho_xac_nhan' DESC")
             ->orderByDesc('thoi_gian')
             ->paginate(15);

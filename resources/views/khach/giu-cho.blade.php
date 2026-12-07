@@ -35,9 +35,13 @@
                             @elseif ($yc->trang_thai === 'da_coc')
                                 Đã nhận cọc. Phòng được giữ đến hết ngày <strong>{{ $yc->han_giu->format('d/m/Y') }}</strong> để ký hợp đồng.
                             @elseif ($yc->trang_thai === 'het_han')
-                                Quá hạn, phòng đã được mở lại.
+                                @if ($yc->han_chuyen_coc) Quá hạn chuyển cọc, phòng đã được mở lại. @else Chủ trọ chưa duyệt trong 3 ngày nên yêu cầu đã hết hạn, bạn có thể gửi lại. @endif
                             @elseif ($yc->trang_thai === 'bi_tu_choi')
                                 Chủ trọ đã từ chối yêu cầu này.
+                            @endif
+
+                            @if ($yc->trang_thai === 'cho_duyet')
+                                <p class="text-xs text-gray-500">Yêu cầu tự hết hạn nếu chủ trọ chưa duyệt sau 3 ngày.</p>
                             @endif
 
                             @if ($yc->xu_ly_coc === 'cho_xu_ly')

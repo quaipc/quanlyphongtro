@@ -2,6 +2,7 @@
     $nhanTt = ['cho_xac_nhan' => 'Chờ xác nhận', 'da_xac_nhan' => 'Đã xác nhận', 'tu_choi' => 'Bị từ chối'];
     $nhanHt = ['chuyen_khoan' => 'Chuyển khoản', 'tien_mat' => 'Tiền mặt', 'tru_coc' => 'Trừ cọc'];
     $conLai = $hoaDon->conLai();
+    $chuTro = $hoaDon->hopDong->phong->nhaTro->chuTro;
     $dsThanhToan = $hoaDon->thanhToan->where('loai', 'hoa_don')->sortBy('id');
     $dangCho = $dsThanhToan->where('trang_thai', 'cho_xac_nhan')->isNotEmpty();
 @endphp
@@ -68,9 +69,9 @@
                 <div class="rounded-lg bg-white p-6 shadow-sm">
                     <h2 class="mb-3 font-semibold">Thanh toán</h2>
                     <dl class="divide-y divide-gray-100 text-sm">
-                        <div class="flex justify-between py-2"><dt class="text-gray-500">Ngân hàng</dt><dd class="font-medium">{{ config('phongtro.chuyen_khoan.ngan_hang') }}</dd></div>
-                        <div class="flex justify-between py-2"><dt class="text-gray-500">Số tài khoản</dt><dd class="font-medium">{{ config('phongtro.chuyen_khoan.so_tai_khoan') }}</dd></div>
-                        <div class="flex justify-between py-2"><dt class="text-gray-500">Chủ tài khoản</dt><dd class="font-medium">{{ config('phongtro.chuyen_khoan.chu_tai_khoan') }}</dd></div>
+                        <div class="flex justify-between py-2"><dt class="text-gray-500">Ngân hàng</dt><dd class="font-medium">{{ $chuTro->ngan_hang }}</dd></div>
+                        <div class="flex justify-between py-2"><dt class="text-gray-500">Số tài khoản</dt><dd class="font-medium">{{ $chuTro->so_tai_khoan }}</dd></div>
+                        <div class="flex justify-between py-2"><dt class="text-gray-500">Chủ tài khoản</dt><dd class="font-medium">{{ $chuTro->chu_tai_khoan }}</dd></div>
                         <div class="flex justify-between py-2"><dt class="text-gray-500">Số tiền cần chuyển</dt><dd class="font-bold text-indigo-700">{{ number_format($conLai, 0, ',', '.') }} đ</dd></div>
                         <div class="flex justify-between py-2"><dt class="text-gray-500">Nội dung chuyển khoản</dt><dd class="font-mono font-medium">TT {{ $hoaDon->hopDong->phong->ma_phong }} HD{{ $hoaDon->id }}</dd></div>
                     </dl>

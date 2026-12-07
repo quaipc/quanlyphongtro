@@ -80,4 +80,9 @@ class HoaDon extends Model
     public function hopDong()  { return $this->belongsTo(HopDong::class); }
     public function chiTiet()  { return $this->hasMany(ChiTietHoaDon::class); }
     public function thanhToan(){ return $this->hasMany(ThanhToan::class); }
+
+    public function scopeCuaChuTro($query, $chuTroId)
+    {
+        return $query->whereHas('hopDong', fn ($h) => $h->cuaChuTro($chuTroId));
+    }
 }

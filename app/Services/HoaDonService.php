@@ -72,7 +72,7 @@ class HoaDonService
             throw new \RuntimeException("Chỉ số nước mới nhỏ hơn chỉ số kỳ trước ({$truoc->chi_so_nuoc}).");
         }
 
-        $dichVu = DichVu::orderBy('id')->get();
+        $dichVu = DichVu::cuaChuTro($this->chuTroId($hd))->orderBy('id')->get();
         $dvDien = $dichVu->first(fn ($d) => mb_strtolower($d->ten) === 'điện');
         $dvNuoc = $dichVu->first(fn ($d) => mb_strtolower($d->ten) === 'nước');
         if (!$dvDien || !$dvNuoc) {
@@ -201,7 +201,7 @@ class HoaDonService
             throw new \RuntimeException('Còn chu kỳ chưa lập hóa đơn định kỳ (từ ' . $den->copy()->addDay()->format('d/m/Y') . '). Hãy lập hóa đơn định kỳ trước khi thanh lý.');
         }
 
-        $dichVu = DichVu::orderBy('id')->get();
+        $dichVu = DichVu::cuaChuTro($this->chuTroId($hd))->orderBy('id')->get();
         $dvDien = $dichVu->first(fn ($d) => mb_strtolower($d->ten) === 'điện');
         $dvNuoc = $dichVu->first(fn ($d) => mb_strtolower($d->ten) === 'nước');
         if (!$dvDien || !$dvNuoc) {
@@ -290,5 +290,13 @@ class HoaDonService
             'dich_vu_id' => null,
             'su_co_id'   => null,
         ];
+    }
+
+    // Chủ trọ sở hữu phòng của hợp đồng: dịch vụ và đơn giá lấy theo chủ trọ này (QT27)
+    private function chuTroId(HopDong $hd): int
+    {
+        $hd->loadMissing('phong.nhaTro');
+
+        return (int) $hd->phong->nhaTro->chu_tro_id;
     }
 }

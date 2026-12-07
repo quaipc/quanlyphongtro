@@ -14,7 +14,7 @@ class BienLaiController extends Controller
         $thanhToan->load(['yeuCau', 'hoaDon.hopDong']);
 
         // Chủ trọ, hoặc đúng khách có yêu cầu giữ chỗ / hóa đơn chứa biên lai này
-        $duocXem = $user->laChuTro()
+        $duocXem = ($user->laChuTro() && ThanhToan::cuaChuTro($user->id)->whereKey($thanhToan->id)->exists())
             || ($thanhToan->yeuCau && $thanhToan->yeuCau->khach_id === $user->id)
             || ($thanhToan->hoaDon && $thanhToan->hoaDon->hopDong && $thanhToan->hoaDon->hopDong->khach_id === $user->id);
         abort_unless($duocXem, 403);

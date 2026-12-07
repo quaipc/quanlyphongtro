@@ -40,6 +40,7 @@
                         <tr>
                             <th class="px-4 py-3">Ảnh</th>
                             <th class="px-4 py-3">Mã phòng</th>
+                            <th class="px-4 py-3">Nhà trọ</th>
                             <th class="px-4 py-3">Diện tích</th>
                             <th class="px-4 py-3">Giá thuê / tháng</th>
                             <th class="px-4 py-3">Trạng thái</th>
@@ -58,6 +59,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 font-medium text-gray-900">{{ $phong->ma_phong }}</td>
+                                <td class="px-4 py-3 text-gray-600">{{ $phong->nhaTro->ten }}</td>
                                 <td class="px-4 py-3">{{ rtrim(rtrim($phong->dien_tich, '0'), '.') }} m²</td>
                                 <td class="px-4 py-3">{{ number_format($phong->gia_thue, 0, ',', '.') }} đ</td>
                                 <td class="px-4 py-3">@include('phong._badge', ['trangThai' => $phong->trang_thai])</td>
@@ -71,7 +73,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Chưa có phòng nào.</td></tr>
+                            <tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">Chưa có phòng nào.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
