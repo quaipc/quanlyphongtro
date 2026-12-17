@@ -118,7 +118,8 @@ class ChuTroController extends Controller
             ->whereBetween('thanh_toan.ngay_tt', [$tu, $den])
             ->whereIn('nha_tro.chu_tro_id', $chuTroIds)
             ->selectRaw("nha_tro.chu_tro_id AS cid, DATE_FORMAT(thanh_toan.ngay_tt, '%Y-%m') AS thang, SUM(thanh_toan.so_tien) AS tong")
-            ->groupBy('cid', 'thang')
+            // Nhóm theo biểu thức đầy đủ: bảng hoa_don cũng có cột tên "thang", nên không nhóm theo bí danh "thang"
+            ->groupByRaw("nha_tro.chu_tro_id, DATE_FORMAT(thanh_toan.ngay_tt, '%Y-%m')")
             ->get();
 
         foreach ($chuTroIds as $id) {
